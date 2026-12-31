@@ -624,6 +624,12 @@
     </div>
 
     <div class="habit-grid" id="habit-grid"></div>
+    <div class="daily-extras" style="grid-template-columns:1fr;margin-top:0;">
+  <div class="field">
+    <label id="learn-label">🧠 Daily 5 Micro-Learnings (10 min)</label>
+    <div id="learn-list" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;font-size:13px;line-height:1.45;"></div>
+  </div>
+</div>
 
     <div class="daily-extras">
       <div class="field">
@@ -675,6 +681,22 @@ const BLINDSPOTS = {
   '2027-01-07': 'Send your FIRST 5 real outreach DMs!',
 };
 
+const LEARNINGS = {
+  "2026-12-31": [
+    "<b>C++:</b> n*(n+1)/2 gives 1..n sum in O(1) time (faster than looping 1 to n!).",
+    "<b>UI/UX (Figma):</b> 60-30-10 Color Rule — 60% neutral bg, 30% surface/text, 10% accent color.",
+    "<b>Sales:</b> Never pitch \"I make logos/posts\" — pitch the result (more walk-ins & inquiries).",
+    "<b>Git:</b> Run git status before git add, and git log --oneline -n 5 after every commit.",
+    "<b>English:</b> \"Just checking in — I have shared the draft below. Let me know if you want any tweaks!\""
+  ],
+  "2027-01-01": [
+    "<b>C++:</b> Always initialize sum/count variables to 0 (uninitialized ints hold random garbage!).",
+    "<b>UI/UX (Figma):</b> 8pt Spacing Grid — use margins/padding in multiples of 8 (8, 16, 24, 32, 48).",
+    "<b>Sales:</b> Show 1 free customized sample preview before asking for money — replies jump 3x.",
+    "<b>AI / Speed:</b> Give AI Role + Context + Output Format + Limit (1 prompt beats 5 vague follow-ups).",
+    "<b>English:</b> \"Quick update: I finished X today and will share Y by tomorrow evening.\""
+  ]
+};
 const MILESTONES_5L = [
   [25000, '5% · First hustle proven'],
   [100000, '20% · ₹1 Lakh unlocked!'],
@@ -949,6 +971,10 @@ function renderDaily() {
     BLINDSPOTS[selectedDate] ? `Blind-Spot: ${BLINDSPOTS[selectedDate]}` : 'Blind-Spot: Ask Antigravity at 9:30 PM!';
   document.getElementById('dailyWpm').value = obj.wpm || '';
   document.getElementById('dailyNote').value = obj.note || '';
+  const lwrap = document.getElementById('learn-list');
+  const items = LEARNINGS[selectedDate];
+  document.getElementById('learn-label').textContent = items ? `🧠 Daily 5 Micro-Learnings — ${selectedDate}` : `🧠 Daily 5 Micro-Learnings (${selectedDate})`;
+  lwrap.innerHTML = items ? items.map((t, i) => `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;">${i+1}. ${t}</div>`).join('') : `<div style="color:var(--text-muted);">Check in with Antigravity at 9:30 PM to unlock today's 5 fresh micro-learnings!</div>`;
 
   // 14-day mini heatmap strip
   const row = document.getElementById('streak-row');
