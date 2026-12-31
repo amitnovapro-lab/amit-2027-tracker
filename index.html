@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Amit 2027 — Tracker OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: #111114;
+    --surface-2: #18181c;
+    --surface-hover: #1f1f25;
+    --border: #26262c;
+    --border-strong: #34343d;
+    --text: #fafafa;
+    --text-muted: #8b8b96;
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.14);
+    --accent-glow: rgba(16, 185, 129, 0.32);
+    --amber: #f59e0b;
+    --danger: #ef4444;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 8px 30px rgba(0,0,0,0.35);
+  }
+  [data-theme="light"] {
+    --bg: #f6f6f7;
+    --surface: #ffffff;
+    --surface-2: #f1f2f4;
+    --surface-hover: #e7e9ed;
+    --border: #e4e5e9;
+    --border-strong: #cfd2da;
+    --text: #111113;
+    --text-muted: #666873;
+    --accent: #059669;
+    --accent-soft: rgba(5, 150, 105, 0.11);
+    --accent-glow: rgba(5, 150, 105, 0.25);
+    --shadow: 0 6px 24px rgba(17,17,19,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(16,185,129,0.28);
+    display: grid; place-items: center;
+    color: var(--accent);
+    font-weight: 800; font-size: 16px;
+  }
+  .brand h1 {
+    font-size: 19px; font-weight: 700; letter-spacing: -0.02em;
+  }
+  .brand p {
+    font-size: 12.5px; color: var(--text-muted); margin-top: 1px;
+  }
+  .hdr-actions {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .icon-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  /* Tabs */
+  .tabs {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    border: 1px solid var(--border-strong);
+  }
+
+  /* Summary Card */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .hero-top {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .kpi-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .kpi-val {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .kpi-val.accent { color: var(--accent); }
+  .kpi-sub {
+    font-size: 12px; color: var(--text-muted); margin-top: 3px;
+  }
+  .progress-track {
+    height: 10px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #059669, #10b981, #34d399);
+    border-radius: 999px;
+    transition: width 0.35s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+
+  /* Controls Bar */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .smart-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 5px 5px 5px 12px;
+  }
+  .smart-add span { color: var(--text-muted); font-weight: 600; font-size: 14px; }
+  .smart-add input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    width: 110px;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #052e16;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-primary:active { transform: scale(0.97); }
+  .pills {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .pill:hover { color: var(--text); border-color: var(--border-strong); }
+  .pill.active {
+    background: var(--accent-soft);
+    border-color: rgba(16,185,129,0.4);
+    color: var(--accent);
+  }
+
+  /* 365 Grid */
+  .grid-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .grid-365 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 7px;
+  }
+  .tile {
+    height: 44px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s cubic-bezier(.22,1,.36,1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    position: relative;
+  }
+  .tile:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+    transform: translateY(-1px);
+  }
+  .tile.done {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #052e16;
+    font-weight: 700;
+    box-shadow: 0 3px 12px var(--accent-glow);
+  }
+  .tile.done::after {
+    content: '✓';
+    position: absolute;
+    top: 2px; right: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    opacity: 0.7;
+  }
+  .tile.hidden { display: none; }
+
+  /* 5 Lakh Stages */
+  .stage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .stage-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stage-meta {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .stage-bar {
+    height: 5px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .stage-bar > div {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 7px;
+  }
+  .stage-grid .tile { height: 42px; font-size: 12px; }
+
+  /* Daily Check-In */
+  .daily-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .date-nav {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .date-nav input[type="date"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .habit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .habit {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .habit:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+  .habit.done {
+    border-color: rgba(16,185,129,0.45);
+    background: var(--accent-soft);
+  }
+  .chk {
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--border-strong);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 800;
+    color: #052e16;
+    transition: all 0.14s ease;
+  }
+  .habit.done .chk {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .habit-title { font-size: 13.5px; font-weight: 600; }
+  .habit-desc { font-size: 12px; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
+  .daily-extras {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .field label {
+    display: block;
+    font-size: 11.5px; font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); }
+  .streak-row {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px;
+  }
+  .streak-dot {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .streak-dot.mid { background: rgba(16,185,129,0.22); border-color: rgba(16,185,129,0.35); color: var(--text); }
+  .streak-dot.high { background: var(--accent); border-color: var(--accent); color: #052e16; font-weight: 700; }
+  .streak-dot.today { outline: 2px solid var(--text); outline-offset: 1px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #18181b;
+    color: #fafafa;
+    border: 1px solid #34343d;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    opacity: 0; pointer-events: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .log-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--text-muted);
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap; gap: 8px;
+  }
+
+  @media (max-width: 720px) {
+    .hero-top { grid-template-columns: repeat(2, 1fr); }
+    .kpi-val { font-size: 21px; }
+    .daily-extras { grid-template-columns: 1fr; }
+    .grid-365 { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">A</div>
+      <div>
+        <h1>Amit 2027 Tracker OS</h1>
+        <p>Clean, instant, 1-click progress — 1-click progress — saved locally in your browser</p>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="icon-btn" id="themeBtn">☀️ Light</button>
+      <button class="icon-btn" id="exportBtn">Export Backup</button>
+      <button class="icon-btn" id="undoBtn">Undo</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="saving365">💰 ₹66,795 Grid</button>
+    <button class="tab" data-tab="goal5l">🏆 ₹5,00,000 Challenge</button>
+    <button class="tab" data-tab="daily">🎯 Daily Check-In</button>
+  </nav>
+
+  <!-- TAB 1: 365 DAYS SAVING CHALLENGE -->
+  <section id="tab-saving365" class="section active">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="kpi-label">Saved So Far</div>
+          <div class="kpi-val accent num" id="s365-saved">₹0</div>
+          <div class="kpi-sub">of ₹66,795 goal</div>
+        </div>
+        <div>
+          <div class="kpi-label">Progress</div>
+          <div class="kpi-val num" id="s365-pct">0.0%</div>
+          <div class="kpi-sub" id="s365-boxes">0 / 365 boxes</div>
+        </div>
+        <div>
+          <div class="kpi-label">Remaining</div>
+          <div class="kpi-val num" id="s365-rem">₹66,795</div>
+          <div class="kpi-sub">Order doesn't matter</div>
+        </div>
+        <div>
+          <div class="kpi-label">Safety Rule</div>
+          <div class="kpi-val num" style="font-size:20px;margin-top:4px;">FD / Reserve</div>
+          <div class="kpi-sub">Keep emergency fund untouched</div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="s365-bar"></div></div>
+    </div>
+
+    <div class="controls">
+      <div class="smart-add">
+        <span>₹</span>
+        <input type="number" id="s365-input" placeholder="e.g. 250" min="1" max="5000" />
+        <button class="btn-primary" id="s365-smartBtn">Smart Tick</button>
+      </div>
+      <div class="pills" id="s365-filters">
+        <button class="pill active" data-f="all">All (365)</button>
+        <button class="pill" data-f="todo">Remaining</button>
+        <button class="pill" data-f="done">Saved</button>
+        <button class="pill" data-f="1-100">₹1–100</button>
+        <button class="pill" data-f="101-200">₹101–200</button>
+        <button class="pill" data-f="201-300">₹201–300</button>
+        <button class="pill" data-f="301-365">₹301–365</button>
+      </div>
+    </div>
+
+    <div class="grid-card">
+      <div class="grid-365" id="grid-365"></div>
+      <div class="log-bar">
+        <span id="s365-last">Tip: Click any number to toggle, or enter any amount above for Smart Tick (auto-splits if needed).</span>
+        <span id="s365-count-label" class="num"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ₹5,00,000 CHALLENGE -->
+  <section id="tab-goal5l" class="section">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="kpi-label">Earned / Saved</div>
+          <div class="kpi-val accent num" id="g5l-saved">₹0</div>
+          <div class="kpi-sub">of ₹5,00,000 target</div>
+        </div>
+        <div>
+          <div class="kpi-label">Progress</div>
+          <div class="kpi-val num" id="g5l-pct">0.0%</div>
+          <div class="kpi-sub" id="g5l-boxes">0 / 166 boxes</div>
+        </div>
+        <div>
+          <div class="kpi-label">Remaining</div>
+          <div class="kpi-val num" id="g5l-rem">₹5,00,000</div>
+          <div class="kpi-sub">Avg ₹41.7k/mo · Q1–Q4</div>
+        </div>
+        <div>
+          <div class="kpi-label">Next Milestone</div>
+          <div class="kpi-val num" id="g5l-next" style="font-size:20px;margin-top:4px;">₹25,000</div>
+          <div class="kpi-sub" id="g5l-next-sub">5% · First hustle proven</div>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="g5l-bar"></div></div>
+    </div>
+
+    <div class="stage-list" id="stages-5l"></div>
+  </section>
+
+  <!-- TAB 3: DAILY CHECK-IN -->
+  <section id="tab-daily" class="section">
+    <div class="hero">
+      <div class="daily-top">
+        <div>
+          <div class="kpi-label">Selected Day Progress</div>
+          <div class="kpi-val accent num" id="daily-score">0 / 7 Done</div>
+          <div class="kpi-sub" id="daily-blindspot">Blind-Spot Task loading...</div>
+        </div>
+        <div class="date-nav">
+          <button class="icon-btn" id="prevDayBtn">←</button>
+          <input type="date" id="dailyDate" />
+          <button class="icon-btn" id="nextDayBtn">→</button>
+          <button class="btn-primary" id="copyReportBtn">Copy Report</button>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="daily-bar"></div></div>
+      <div class="streak-row" id="streak-row"></div>
+    </div>
+
+    <div class="habit-grid" id="habit-grid"></div>
+
+    <div class="daily-extras">
+      <div class="field">
+        <label>Typing WPM (optional)</label>
+        <input type="number" id="dailyWpm" placeholder="e.g. 42" min="0" max="200" />
+      </div>
+      <div class="field">
+        <label>3-Line English Journal / Honest Note</label>
+        <textarea id="dailyNote" rows="2" placeholder="What did I actually finish today? What is tomorrow's #1 priority?"></textarea>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'amit_2027_os_v1';
+const TOTAL_365 = 66795;
+const TOTAL_5L = 500000;
+
+const STAGES_5L = [
+  { id: 's1', name: '🌱 S1 · Student Hustle', amt: 500, count: 50, desc: 'Tiny gigs / surplus / cashback' },
+  { id: 's2', name: '🌿 S2 · First Clients', amt: 1000, count: 50, desc: 'Posters, logos, basic edits' },
+  { id: 's3', name: '⚡ S3 · Monthly Packs', amt: 2500, count: 30, desc: 'Cafe / salon / gym packs' },
+  { id: 's4', name: '🔥 S4 · Pro Designer', amt: 5000, count: 20, desc: 'Repeat packs & retainers' },
+  { id: 's5', name: '🚀 S5 · Framer / Web', amt: 10000, count: 10, desc: 'Unlocks after 3 paying clients' },
+  { id: 's6', name: '👑 S6 · Agency Deals', amt: 25000, count: 6, desc: 'Website + design combo deals' },
+];
+
+const HABITS = [
+  { id: 'cpp', title: 'C++ DSA Lecture + Practice', desc: 'Apna College playlist: 1 lecture + 3–5 questions' },
+  { id: 'git', title: 'Daily GitHub Commit', desc: 'Push today’s code to cpp-dsa-2027' },
+  { id: 'figma', title: 'Figma / Portfolio / DMs', desc: 'Udemy course → 3 demos → local business DMs' },
+  { id: 'typing', title: 'Typing Practice (15m max)', desc: 'Typing Jungle (edclub.com) — hard cap 15 min!' },
+  { id: 'english', title: 'English Speaking (35m)', desc: '30m English YT w/ subtitles + 2m voice recording' },
+  { id: 'journal', title: 'Journaling (10m) + Sleep', desc: '3-line English honest note • Sleep 12 AM–7 AM' },
+  { id: 'blindspot', title: 'Daily Blind-Spot Task', desc: '1 avoided high-leverage task + 5 micro-learnings' },
+];
+
+const BLINDSPOTS = {
+  '2026-12-31': 'Day 0 pending check (Resolved ✅)',
+  '2027-01-01': 'Finish Behance onboarding + GitHub name & bio',
+  '2027-01-02': 'Submit pending Daniel Walter Scott Figma Udemy assignment',
+  '2027-01-03': 'Finish Upwork profile setup (/create-profile/location)',
+  '2027-01-04': 'Update LinkedIn headline → UI/UX & Brand Designer (Figma)',
+  '2027-01-05': 'List 15 local businesses (5 cafes, 5 salons, 5 gyms)',
+  '2027-01-06': 'Ask a mentor for 10-min review of 1 finished Figma design',
+  '2027-01-07': 'Send your FIRST 5 real outreach DMs!',
+};
+
+const MILESTONES_5L = [
+  [25000, '5% · First hustle proven'],
+  [100000, '20% · ₹1 Lakh unlocked!'],
+  [250000, '50% · Halfway champion'],
+  [375000, '75% · Top 0.5% student'],
+  [500000, '100% · 2027 Mission Complete 🏆'],
+];
+
+const defaultState = () => ({
+  theme: 'dark',
+  s365: {}, // { [1..365]: true }
+  g5l: {},  // { 's1-0': true }
+  daily: {
+    '2026-12-31': { git: true, typing: true, blindspot: true, wpm: '', note: '2027 reset complete — GitHub cpp-dsa-2027 live!' }
+  },
+  history: [],
+});
+
+let state = loadState();
+let currentFilter = 'all';
+let selectedDate = getTodayStr();
+
+function getTodayStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function fmtINR(n) {
+  return '₹' + n.toLocaleString('en-IN');
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return { ...defaultState(), ...parsed };
+  } catch { return defaultState(); }
+}
+function saveState() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+}
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+}
+
+// Theme
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+}
+document.getElementById('themeBtn').onclick = () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  saveState(); applyTheme();
+};
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  };
+});
+
+// Build 365 grid
+function init365() {
+  const grid = document.getElementById('grid-365');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 365; i++) {
+    const b = document.createElement('button');
+    b.className = 'tile num';
+    b.textContent = '₹' + i;
+    b.dataset.n = i;
+    b.onclick = () => toggle365(i);
+    grid.appendChild(b);
+  }
+}
+function toggle365(n) {
+  if (state.s365[n]) {
+    delete state.s365[n];
+    state.history.push({ type: '365', items: [n], action: 'off' });
+    toast(`Removed ₹${n}`);
+  } else {
+    state.s365[n] = true;
+    state.history.push({ type: '365', items: [n], action: 'on' });
+    toast(`Saved ₹${n} ✓`);
+  }
+  saveState(); render365();
+}
+function render365() {
+  let saved = 0, count = 0;
+  for (let i = 1; i <= 365; i++) {
+    if (state.s365[i]) { saved += i; count++; }
+  }
+  const pct = (saved / TOTAL_365) * 100;
+  document.getElementById('s365-saved').textContent = fmtINR(saved);
+  document.getElementById('s365-pct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('s365-boxes').textContent = `${count} / 365 boxes`;
+  document.getElementById('s365-rem').textContent = fmtINR(TOTAL_365 - saved);
+  document.getElementById('s365-bar').style.width = pct + '%';
+
+  let visible = 0;
+  document.querySelectorAll('#grid-365 .tile').forEach(el => {
+    const n = Number(el.dataset.n);
+    const done = !!state.s365[n];
+    el.classList.toggle('done', done);
+    let show = true;
+    if (currentFilter === 'todo') show = !done;
+    else if (currentFilter === 'done') show = done;
+    else if (currentFilter.includes('-')) {
+      const [a, b] = currentFilter.split('-').map(Number);
+      show = n >= a && n <= b;
+    }
+    el.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  document.getElementById('s365-count-label').textContent = `Showing ${visible} boxes`;
+}
+
+// Smart Tick
+document.getElementById('s365-smartBtn').onclick = () => {
+  const inp = document.getElementById('s365-input');
+  let amt = Math.floor(Number(inp.value));
+  if (!amt || amt < 1) { toast('Enter an amount (₹1+)'); return; }
+  const picked = [];
+  if (amt <= 365 && !state.s365[amt]) {
+    picked.push(amt); amt = 0;
+  } else {
+    // Greedy largest available boxes <= remaining
+    for (let i = Math.min(365, amt); i >= 1 && amt > 0; i--) {
+      if (!state.s365[i] && i <= amt) {
+        picked.push(i);
+        amt -= i;
+      }
+    }
+  }
+  if (picked.length === 0) { toast('No matching boxes left!'); return; }
+  picked.forEach(n => state.s365[n] = true);
+  state.history.push({ type: '365', items: picked, action: 'on' });
+  saveState(); render365();
+  inp.value = '';
+  const totalTicked = picked.reduce((a,b) => a+b, 0);
+  const label = picked.map(x => '₹'+x).join(' + ');
+  document.getElementById('s365-last').textContent = `Last Smart Tick: ${label} = ${fmtINR(totalTicked)}` + (amt > 0 ? ` (₹${amt} leftover)` : '');
+  toast(`Ticked ${label} ✓` + (amt > 0 ? ` (₹${amt} unallocated)` : ''));
+};
+document.getElementById('s365-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('s365-smartBtn').click();
+});
+
+// Filters
+document.querySelectorAll('#s365-filters .pill').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('#s365-filters .pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    currentFilter = p.dataset.f;
+    render365();
+  };
+});
+
+// Build 5 Lakh Challenge
+function init5L() {
+  const wrap = document.getElementById('stages-5l');
+  wrap.innerHTML = '';
+  STAGES_5L.forEach(st => {
+    const card = document.createElement('div');
+    card.className = 'stage';
+    card.innerHTML = `
+      <div class="stage-head">
+        <div class="stage-title">${st.name} <span style="color:var(--text-muted);font-weight:500;font-size:12px;">· ${st.desc}</span></div>
+        <div class="stage-meta num" id="meta-${st.id}">0 / ${st.count} · ₹0 / ${fmtINR(st.amt * st.count)}</div>
+      </div>
+      <div class="stage-bar"><div id="bar-${st.id}"></div></div>
+      <div class="stage-grid" id="grid-${st.id}"></div>
+    `;
+    wrap.appendChild(card);
+    const grid = card.querySelector(`#grid-${st.id}`);
+    for (let i = 0; i < st.count; i++) {
+      const k = `${st.id}-${i}`;
+      const b = document.createElement('button');
+      b.className = 'tile num';
+      b.dataset.k = k;
+      b.textContent = '₹' + st.amt.toLocaleString('en-IN');
+      b.onclick = () => toggle5L(k, st.amt);
+      grid.appendChild(b);
+    }
+  });
+}
+function toggle5L(k, amt) {
+  if (state.g5l[k]) {
+    delete state.g5l[k];
+    state.history.push({ type: '5l', items: [k], action: 'off' });
+    toast(`Removed ${fmtINR(amt)}`);
+  } else {
+    state.g5l[k] = true;
+    state.history.push({ type: '5l', items: [k], action: 'on' });
+    toast(`Logged ${fmtINR(amt)} ✓`);
+  }
+  saveState(); render5L();
+}
+function render5L() {
+  let totalSaved = 0, totalCount = 0;
+  STAGES_5L.forEach(st => {
+    let c = 0;
+    for (let i = 0; i < st.count; i++) {
+      const k = `${st.id}-${i}`;
+      const done = !!state.g5l[k];
+      if (done) { c++; totalCount++; totalSaved += st.amt; }
+      const el = document.querySelector(`[data-k="${k}"]`);
+      if (el) el.classList.toggle('done', done);
+    }
+    const sub = st.amt * st.count;
+    document.getElementById(`meta-${st.id}`).textContent = `${c} / ${st.count} · ${fmtINR(c * st.amt)} / ${fmtINR(sub)}`;
+    document.getElementById(`bar-${st.id}`).style.width = ((c / st.count) * 100) + '%';
+  });
+  const pct = (totalSaved / TOTAL_5L) * 100;
+  document.getElementById('g5l-saved').textContent = fmtINR(totalSaved);
+  document.getElementById('g5l-pct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('g5l-boxes').textContent = `${totalCount} / 166 boxes`;
+  document.getElementById('g5l-rem').textContent = fmtINR(TOTAL_5L - totalSaved);
+  document.getElementById('g5l-bar').style.width = pct + '%';
+  const next = MILESTONES_5L.find(m => totalSaved < m[0]) || MILESTONES_5L[MILESTONES_5L.length - 1];
+  document.getElementById('g5l-next').textContent = fmtINR(next[0]);
+  document.getElementById('g5l-next-sub').textContent = next[1];
+}
+
+// Daily Check-In
+function getDayObj(ds) {
+  if (!state.daily[ds]) state.daily[ds] = {};
+  return state.daily[ds];
+}
+function shiftDate(ds, delta) {
+  const [y,m,d] = ds.split('-').map(Number);
+  const dt = new Date(y, m-1, d + delta);
+  const p = n => String(n).padStart(2, '0');
+  return `${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}`;
+}
+function renderDaily() {
+  document.getElementById('dailyDate').value = selectedDate;
+  const obj = getDayObj(selectedDate);
+  const grid = document.getElementById('habit-grid');
+  grid.innerHTML = '';
+  let doneCount = 0;
+  HABITS.forEach(h => {
+    const done = !!obj[h.id];
+    if (done) doneCount++;
+    const el = document.createElement('div');
+    el.className = 'habit' + (done ? ' done' : '');
+    const extra = h.id === 'blindspot' && BLINDSPOTS[selectedDate] ? ` — <b>${BLINDSPOTS[selectedDate]}</b>` : '';
+    el.innerHTML = `
+      <div class="chk">${done ? '✓' : ''}</div>
+      <div>
+        <div class="habit-title">${h.title}</div>
+        <div class="habit-desc">${h.desc}${extra}</div>
+      </div>
+    `;
+    el.onclick = () => {
+      obj[h.id] = !obj[h.id];
+      saveState(); renderDaily();
+    };
+    grid.appendChild(el);
+  });
+  document.getElementById('daily-score').textContent = `${doneCount} / ${HABITS.length} Done`;
+  document.getElementById('daily-bar').style.width = ((doneCount / HABITS.length) * 100) + '%';
+  document.getElementById('daily-blindspot').textContent =
+    BLINDSPOTS[selectedDate] ? `Blind-Spot: ${BLINDSPOTS[selectedDate]}` : 'Blind-Spot: Ask Antigravity at 9:30 PM!';
+  document.getElementById('dailyWpm').value = obj.wpm || '';
+  document.getElementById('dailyNote').value = obj.note || '';
+
+  // 14-day mini heatmap strip
+  const row = document.getElementById('streak-row');
+  row.innerHTML = '';
+  for (let i = -7; i <= 6; i++) {
+    const ds = shiftDate(selectedDate, i);
+    const o = state.daily[ds] || {};
+    const c = HABITS.filter(h => o[h.id]).length;
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot num' + (c >= 5 ? ' high' : c >= 1 ? ' mid' : '') + (ds === selectedDate ? ' today' : '');
+    dot.title = `${ds}: ${c}/7`;
+    dot.textContent = ds.slice(8);
+    dot.onclick = () => { selectedDate = ds; renderDaily(); };
+    row.appendChild(dot);
+  }
+}
+document.getElementById('dailyDate').onchange = e => { selectedDate = e.target.value; renderDaily(); };
+document.getElementById('prevDayBtn').onclick = () => { selectedDate = shiftDate(selectedDate, -1); renderDaily(); };
+document.getElementById('nextDayBtn').onclick = () => { selectedDate = shiftDate(selectedDate, 1); renderDaily(); };
+document.getElementById('dailyWpm').oninput = e => { getDayObj(selectedDate).wpm = e.target.value; saveState(); };
+document.getElementById('dailyNote').oninput = e => { getDayObj(selectedDate).note = e.target.value; saveState(); };
+document.getElementById('copyReportBtn').onclick = () => {
+  const o = getDayObj(selectedDate);
+  const yn = k => o[k] ? 'Yes' : 'No';
+  const txt = `Date: ${selectedDate}
+C++ (Lec + Qs): ${yn('cpp')}
+Git Commit: ${yn('git')}
+Figma / Portfolio / DMs: ${yn('figma')}
+Typing Practice (15m): ${yn('typing')}${o.wpm ? ` (${o.wpm} WPM)` : ''}
+English (30m YT + 2m voice): ${yn('english')}
+Journaling (10m) + Sleep: ${yn('journal')}
+Blind-Spot Task: ${yn('blindspot')}
+Note: ${o.note || '-'}`;
+  try {
+    navigator.clipboard.writeText(txt).then(() => toast('Report copied — paste in Antigravity!')).catch(() => fallbackCopy(txt));
+  } catch { fallbackCopy(txt); }
+};
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('Report copied — paste in Antigravity!'); } catch { toast('Copy failed — select manually'); }
+  ta.remove();
+}
+
+// Undo
+document.getElementById('undoBtn').onclick = () => {
+  const last = state.history.pop();
+  if (!last) { toast('Nothing to undo'); return; }
+  const bucket = last.type === '365' ? state.s365 : state.g5l;
+  last.items.forEach(k => {
+    if (last.action === 'on') delete bucket[k];
+    else bucket[k] = true;
+  });
+  saveState(); render365(); render5L();
+  toast('Undid last action');
+};
+
+// Export backup
+document.getElementById('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `amit-2027-backup-${getTodayStr()}.json`;
+  a.click();
+  toast('Backup downloaded!');
+};
+
+// Boot
+applyTheme();
+init365();
+init5L();
+render365();
+render5L();
+renderDaily();
+</script>
+</body>
+</html>
